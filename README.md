@@ -17,7 +17,7 @@
 
   <p align="center">
     <a href="https://github.com/rillardian655/Melayu-Language-by-runa/releases">
-      <img src="https://img.shields.io/badge/Versi-0.5.0-00ADD8?style=for-the-badge&logo=git&logoColor=white" alt="Versi" />
+      <img src="https://img.shields.io/badge/Versi-1.0.0-00ADD8?style=for-the-badge&logo=git&logoColor=white" alt="Versi" />
     </a>
     <a href="https://github.com/rillardian655/Melayu-Language-by-runa">
       <img src="https://komarev.com/ghpvc/?username=rillardian655-melayu-lang&label=Pelawat&color=27f2ff&style=for-the-badge" alt="Pelawat" />
@@ -457,7 +457,8 @@ Panduan modul terperinci, buku panduan rasmi, dan demo full-stack tersedia di:
 
 #### Pengurus Pakej & Utiliti CLI (`melayu mula`, `format`, `taman`)
 
-* **`melayu format <fail.ml> [--semak]`**: Merapikan indentasi (4 ruang) dan susunan kod Bahasa Melayu secara automatik.
+* **`melayu format <fail_atau_folder> [--semak]`**: Merapikan indentasi (4 ruang) dan susunan kod Bahasa Melayu secara automatik untuk satu fail atau keseluruhan folder projek.
+* **`./install.sh`**: Pemasang pantas untuk membina dan memasang binari `melayu` ke `~/.local/bin`.
 * **`melayu taman [port]`**: Membuka taman permainan web interaktif di pelayar tempatan.
 * **`--had-langkah <n>` / `MELAYU_HAD_LANGKAH`**: Mengawal atau mematikan (`0`) had langkah untuk latihan dataset ML bersaiz besar.
 

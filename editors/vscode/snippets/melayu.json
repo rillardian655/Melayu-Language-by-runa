@@ -337,6 +337,22 @@
       "tunjuk \"Akurasi:\", model.skor(${6:X_uji}, ${7:y_uji}) * 100, \"%\""
     ],
     "description": "Rangkaian Saraf Moden dengan ReLU, Softmax, dan Optimizer Adam"
+  },
+  "Selasih: Pelayan Web HTML + JSON (selasih-html)": {
+    "prefix": "selasih-html",
+    "body": [
+      "ambil \"selasih\"",
+      "",
+      "kerja kendaliLaman(req)",
+      "\tpulang balasHTML(\"<h1>${1:Papan Pemuka MELAYU}</h1>\", 200)",
+      "selesai",
+      "",
+      "ada app = PelayanWeb(${2:8080})",
+      "app.guna(pengantaraKeselamatan)",
+      "app.dapatkan(\"/\", kendaliLaman)",
+      "app.dengar()"
+    ],
+    "description": "Pelayan Web Selasih dengan sokongan HTML dan middleware keselamatan"
   }
 }
 

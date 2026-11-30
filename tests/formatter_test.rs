@@ -41,3 +41,42 @@ fn test_cli_melayu_format_dan_semak() {
     let _ = fs::remove_file(&test_file);
 }
 
+#[test]
+fn test_cli_melayu_format_folder_dan_semak() {
+    let exe = env!("CARGO_BIN_EXE_melayu");
+    let dir = std::env::temp_dir().join(format!("melayu_fmt_dir_{}", std::process::id()));
+    let sub = dir.join("sub");
+    fs::create_dir_all(&sub).unwrap();
+
+    let f1 = dir.join("satu.ml");
+    let f2 = sub.join("dua.ml");
+    fs::write(&f1, "jika betul\nada a=1\nselesai\n").unwrap();
+    fs::write(&f2, "kerja uji()\npulang 42\nselesai\n").unwrap();
+
+    let check_before = Command::new(exe)
+        .args(["format", "--semak"])
+        .arg(&dir)
+        .output()
+        .unwrap();
+    assert!(!check_before.status.success(), "Format --semak folder sepatutnya gagal sebelum diformatkan");
+
+    let fmt_out = Command::new(exe)
+        .arg("format")
+        .arg(&dir)
+        .output()
+        .unwrap();
+    assert!(fmt_out.status.success(), "melayu format folder gagal: {:?}", fmt_out);
+
+    assert_eq!(fs::read_to_string(&f1).unwrap(), "jika betul\n    ada a=1\nselesai\n");
+    assert_eq!(fs::read_to_string(&f2).unwrap(), "kerja uji()\n    pulang 42\nselesai\n");
+
+    let check_after = Command::new(exe)
+        .args(["format", "--semak"])
+        .arg(&dir)
+        .output()
+        .unwrap();
+    assert!(check_after.status.success(), "Format --semak folder sepatutnya lulus selepas diformatkan");
+
+    let _ = fs::remove_dir_all(&dir);
+}
+

@@ -2,6 +2,14 @@
 
 Semua perubahan ketara pada projek ini akan didokumenkan dalam fail ini mengikut format [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [1.0.0] - 2026-11-30
+
+### Ditambah (Added)
+- **Penghormat Pukal (Batch Formatter)**: `melayu format <folder>` dan `melayu format <folder> --semak` untuk memformat kesemua fail `.ml` secara rekursif.
+- **Pemasang Pantas (`install.sh`)**: Skrip pemasangan satu langkah untuk membina dan memasang binari `melayu` ke PATH pengguna.
+- **Buku Panduan Rasmi v1.0.0**: Dokumentasi lengkap versi Bahasa Indonesia & Inggeris dalam format Markdown serta Microsoft Word (`.docx`).
+- **Ekstensi VS Code `v1.0.0`**: Penambahan snippet `selasih-html` dan penyelarasan versi ekstensi.
+
 ## [0.5.0] - 2026-11-27
 
 ### Ditambah (Added)

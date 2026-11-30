@@ -1066,31 +1066,93 @@ fn jalankan_taman_permainan(port: u16) {
     }
 }
 
-fn format_fail(path: &str, mod_semak: bool) {
+fn kumpul_fail_ml(dir: &std::path::Path, out: &mut Vec<std::path::PathBuf>) {
+    let entries = match fs::read_dir(dir) {
+        Ok(e) => e,
+        Err(e) => {
+            eprintln!("\x1b[1;31mAlamak! Gagal membaca folder '{}': {}\x1b[0m", dir.display(), e);
+            process::exit(1);
+        }
+    };
+    for entry in entries.flatten() {
+        let p = entry.path();
+        if p.is_dir() {
+            let name = p.file_name().and_then(|n| n.to_str()).unwrap_or("");
+            if matches!(name, "target" | ".git" | "node_modules") {
+                continue;
+            }
+            kumpul_fail_ml(&p, out);
+        } else if p.extension().and_then(|e| e.to_str()) == Some("ml") {
+            out.push(p);
+        }
+    }
+}
+
+fn format_satu_fail(path: &std::path::Path, mod_semak: bool) -> Result<bool, ()> {
+    let display = path.display();
     let source = match fs::read_to_string(path) {
         Ok(s) => s,
         Err(e) => {
-            eprintln!("\x1b[1;31mAlamak! Gagal membaca '{}': {}\x1b[0m", path, e);
+            eprintln!("\x1b[1;31mAlamak! Gagal membaca '{}': {}\x1b[0m", display, e);
             process::exit(1);
         }
     };
 
     let formatted = format_kod_melayu(&source);
     if formatted == source {
-        println!("\x1b[1;32mFail '{}' sudah kemas dan terformat!\x1b[0m", path);
-        return;
+        println!("\x1b[1;32mFail '{}' sudah kemas dan terformat!\x1b[0m", display);
+        return Ok(false);
     }
 
     if mod_semak {
-        eprintln!("\x1b[1;33mFail '{}' memerlukan pemformatan. Jalankan 'melayu format {}'.\x1b[0m", path, path);
-        process::exit(1);
+        eprintln!(
+            "\x1b[1;33mFail '{}' memerlukan pemformatan. Jalankan 'melayu format {}'.\x1b[0m",
+            display, display
+        );
+        return Err(());
     }
 
     if let Err(e) = fs::write(path, &formatted) {
-        eprintln!("\x1b[1;31mAlamak! Gagal menulis '{}': {}\x1b[0m", path, e);
+        eprintln!("\x1b[1;31mAlamak! Gagal menulis '{}': {}\x1b[0m", display, e);
         process::exit(1);
     }
-    println!("\x1b[1;32mFail '{}' berjaya diformatkan dengan rapi!\x1b[0m", path);
+    println!("\x1b[1;32mFail '{}' berjaya diformatkan dengan rapi!\x1b[0m", display);
+    Ok(true)
+}
+
+fn format_fail(path: &str, mod_semak: bool) {
+    let target = std::path::Path::new(path);
+    if target.is_dir() {
+        let mut files = Vec::new();
+        kumpul_fail_ml(target, &mut files);
+        files.sort();
+        if files.is_empty() {
+            println!("Tiada fail .ml ditemui dalam folder '{}'.", path);
+            return;
+        }
+        let mut berubah = 0usize;
+        let mut gagal_semak = false;
+        for f in &files {
+            match format_satu_fail(f, mod_semak) {
+                Ok(true) => berubah += 1,
+                Ok(false) => {}
+                Err(()) => gagal_semak = true,
+            }
+        }
+        if gagal_semak {
+            process::exit(1);
+        }
+        println!(
+            "\x1b[1;36mSelesai! {} fail .ml disemak ({} diformatkan).\x1b[0m",
+            files.len(),
+            berubah
+        );
+        return;
+    }
+
+    if format_satu_fail(target, mod_semak).is_err() {
+        process::exit(1);
+    }
 }
 
 fn format_kod_melayu(source: &str) -> String {
